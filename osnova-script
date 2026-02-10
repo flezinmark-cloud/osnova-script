@@ -1,0 +1,255 @@
+-- // Глобалочки (мемчики)
+local players = game:GetService("Players")
+local uis = game:GetService("UserInputService")
+local rs = game:GetService("RunService")
+local lp = players.LocalPlayer
+local cam = workspace.CurrentCamera
+
+-- // Чёрное меню — строго стильно
+local scr = Instance.new("ScreenGui", game.CoreGui)
+scr.Name = "DrochuNaVasMenu"
+local frame = Instance.new("Frame", scr)
+frame.Size = UDim2.new(0,250,0,180)
+frame.Position = UDim2.new(0,60,0,60)
+frame.BackgroundColor3 = Color3.new(0,0,0)
+frame.BorderSizePixel = 0
+frame.Visible = true
+
+-- // Сворачиваем окно без лишних соплей
+local minimize = Instance.new("TextButton", frame)
+minimize.Text = "_"
+minimize.Size = UDim2.new(0,30,0,30)
+minimize.Position = UDim2.new(1,-65,0,0)
+minimize.BackgroundColor3 = Color3.new(1,1,1)
+minimize.TextColor3 = Color3.new(0,0,0)
+minimize.BorderSizePixel = 0
+
+local closed = Instance.new("TextButton", frame)
+closed.Text = "X"
+closed.Size = UDim2.new(0,30,0,30)
+closed.Position = UDim2.new(1,-30,0,0)
+closed.BackgroundColor3 = Color3.new(1,1,1)
+closed.TextColor3 = Color3.new(0,0,0)
+closed.BorderSizePixel = 0
+
+-- // ESP чекбокс, чтобы палить ники
+local espBox = Instance.new("TextButton", frame)
+espBox.Text = " ВХ: ники сквозь стены"
+espBox.Size = UDim2.new(1,-20,0,30)
+espBox.Position = UDim2.new(0,10,0,40)
+espBox.BackgroundColor3 = Color3.new(1,1,1)
+espBox.TextColor3 = Color3.new(0,0,0)
+espBox.BorderSizePixel = 0
+
+-- // Флай чекбокс — лети как батя
+local flyBox = Instance.new("TextButton", frame)
+flyBox.Text = " Флай"
+flyBox.Size = UDim2.new(1,-20,0,30)
+flyBox.Position = UDim2.new(0,10,0,80)
+flyBox.BackgroundColor3 = Color3.new(1,1,1)
+flyBox.TextColor3 = Color3.new(0,0,0)
+flyBox.BorderSizePixel = 0
+
+-- // Метка скорости флая
+local flySpeedLbl = Instance.new("TextLabel", frame)
+flySpeedLbl.Text = "Скорость:"
+flySpeedLbl.Size = UDim2.new(0,60,0,25)
+flySpeedLbl.Position = UDim2.new(0,10,0,120)
+flySpeedLbl.BackgroundTransparency = 1
+flySpeedLbl.TextColor3 = Color3.new(1,1,1)
+flySpeedLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+-- // Бесшовный слайдер скорости — плавность на максимум
+local flySpeedBar = Instance.new("Frame", frame)
+flySpeedBar.Size = UDim2.new(0,120,0,10)
+flySpeedBar.Position = UDim2.new(0,70,0,127)
+flySpeedBar.BackgroundColor3 = Color3.new(1,1,1)
+flySpeedBar.BorderSizePixel = 0
+
+local flySpeedFill = Instance.new("Frame", flySpeedBar)
+flySpeedFill.Size = UDim2.new(0.2,0,1,0)
+flySpeedFill.BackgroundColor3 = Color3.new(0,0,0)
+flySpeedFill.BorderSizePixel = 0
+
+-- // Ноуклип чекбокс — мемы через стены
+local ncBox = Instance.new("TextButton", frame)
+ncBox.Text = " Ноуклип"
+ncBox.Size = UDim2.new(1,-20,0,30)
+ncBox.Position = UDim2.new(0,10,0,145)
+ncBox.BackgroundColor3 = Color3.new(1,1,1)
+ncBox.TextColor3 = Color3.new(0,0,0)
+ncBox.BorderSizePixel = 0
+
+-- // Тогглы и скорость
+local esp_on = false
+local fly_on = false
+local nc_on = false
+local fly_speed = 60
+
+-- // Минимизировать меню мемно
+minimize.MouseButton1Click:Connect(function()
+    frame.Visible = false
+    wait(0.15)
+    local unhideBtn = Instance.new("TextButton", scr)
+    unhideBtn.Text = "Открыть меню"
+    unhideBtn.Size = UDim2.new(0,110,0,30)
+    unhideBtn.Position = UDim2.new(0,60,0,30)
+    unhideBtn.BackgroundColor3 = Color3.new(1,1,1)
+    unhideBtn.TextColor3 = Color3.new(0,0,0)
+    unhideBtn.BorderSizePixel = 0
+    unhideBtn.MouseButton1Click:Connect(function()
+        frame.Visible = true
+        unhideBtn:Destroy()
+    end)
+end)
+
+closed.MouseButton1Click:Connect(function()
+    scr:Destroy()
+end)
+
+-- // ESP — палим всех
+local billboard_holders = {}
+
+function updateESP()
+    for _,v in ipairs(billboard_holders) do v:Destroy() end
+    billboard_holders = {}
+    if not esp_on then return end
+    for _,pl in pairs(players:GetPlayers()) do
+        if pl ~= lp and pl.Character and pl.Character:FindFirstChild("Head") then
+            local bb = Instance.new("BillboardGui", cam)
+            bb.Adornee = pl.Character.Head
+            bb.Size = UDim2.new(0,200,0,30)
+            bb.ExtentsOffset = Vector3.new(0,2,0)
+            bb.AlwaysOnTop = true
+            bb.Name = "ESP_Nick"
+            local lbl = Instance.new("TextLabel", bb)
+            lbl.Size = UDim2.new(1,0,1,0)
+            lbl.Text = pl.Name
+            lbl.TextColor3 = Color3.new(1,1,1)
+            lbl.BackgroundTransparency = 1
+            lbl.Font = Enum.Font.GothamBold
+            lbl.TextStrokeTransparency = 0
+            table.insert(billboard_holders,bb)
+        end
+    end
+end
+
+espBox.MouseButton1Click:Connect(function()
+    esp_on = not esp_on
+    espBox.Text = esp_on and "X ВХ: ники сквозь стены" or " ВХ: ники сквозь стены"
+    updateESP()
+end)
+
+players.PlayerAdded:Connect(function() if esp_on then updateESP() end end)
+players.PlayerRemoving:Connect(function() if esp_on then updateESP() end end)
+
+-- // Флай с абсолютной антигравитацией — не падаешь ни на миллиметр
+local flyConn
+function startFly()
+    if flyConn then flyConn:Disconnect() end
+    local lastPos
+    flyConn = rs.RenderStepped:Connect(function()
+        if fly_on and lp.Character then
+            local humanoidRootPart = lp.Character:FindFirstChild("HumanoidRootPart")
+            if not humanoidRootPart then return end
+            humanoidRootPart.Anchored = false
+            local moveVec = Vector3.zero
+            if uis:IsKeyDown(Enum.KeyCode.W) then moveVec = moveVec + cam.CFrame.LookVector end
+            if uis:IsKeyDown(Enum.KeyCode.S) then moveVec = moveVec - cam.CFrame.LookVector end
+            if uis:IsKeyDown(Enum.KeyCode.A) then moveVec = moveVec - cam.CFrame.RightVector end
+            if uis:IsKeyDown(Enum.KeyCode.D) then moveVec = moveVec + cam.CFrame.RightVector end
+            if uis:IsKeyDown(Enum.KeyCode.Space) then moveVec = moveVec + cam.CFrame.UpVector end
+            if uis:IsKeyDown(Enum.KeyCode.LeftControl) then moveVec = moveVec - cam.CFrame.UpVector end
+            if moveVec.Magnitude > 0 then
+                humanoidRootPart.Velocity = Vector3.zero
+                humanoidRootPart.CFrame = humanoidRootPart.CFrame + (moveVec.Unit * (fly_speed/60))
+                lastPos = humanoidRootPart.Position
+            else
+                -- Абсолютная фиксация: позиция не меняется вообще, даже если Roblox тянет вниз
+                if lastPos then
+                    humanoidRootPart.Velocity = Vector3.zero
+                    humanoidRootPart.CFrame = CFrame.new(lastPos, lastPos + cam.CFrame.LookVector)
+                else
+                    lastPos = humanoidRootPart.Position
+                end
+            end
+        end
+    end)
+end
+
+function stopFly()
+    if flyConn then flyConn:Disconnect() flyConn=nil end
+end
+
+flyBox.MouseButton1Click:Connect(function()
+    fly_on=not fly_on
+    flyBox.Text=fly_on and "X Флай" or " Флай"
+    if fly_on then startFly() else stopFly() end
+end)
+
+-- // Плавный слайдер скорости флая — контроль на максимум
+flySpeedBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local conn; conn=uis.InputChanged:Connect(function(i)
+            if i.UserInputType==Enum.UserInputType.MouseMovement then
+                local mx=math.clamp(i.Position.X-flySpeedBar.AbsolutePosition.X,0,flySpeedBar.AbsoluteSize.X)
+                flySpeedFill.Size=UDim2.new(mx/flySpeedBar.AbsoluteSize.X,0,1,0)
+                fly_speed=math.floor(20+mx/flySpeedBar.AbsoluteSize.X*(200-20)+0.5)
+            end
+        end)
+        uis.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 then conn:Disconnect() end end)
+    end
+end)
+
+-- // Ноуклип — сквозь стены на поху
+local noclipConn
+function doNoclip()
+    if noclipConn then noclipConn:Disconnect() end
+    noclipConn=rs.Stepped:Connect(function()
+        if nc_on and lp.Character then
+            for _,v in pairs(lp.Character:GetDescendants()) do
+                if v:IsA("BasePart") and v.CanCollide then v.CanCollide=false end
+            end
+        end
+    end)
+end
+
+function stopNoclip()
+    if noclipConn then noclipConn:Disconnect() noclipConn=nil end
+end
+
+ncBox.MouseButton1Click:Connect(function()
+    nc_on=not nc_on
+    ncBox.Text=nc_on and "X Ноуклип" or " Ноуклип"
+    if nc_on then doNoclip() else stopNoclip() end
+end)
+
+-- // Бессмертие от невидимых лазерных стен — мем-режим Block Strike
+local function isInvisibleKill(part)
+    if part:IsA("BasePart") and part.Transparency>0.7 and part.CanCollide and (part.Name:lower():find("kill") or part.Name:lower():find("laser")) then return true end
+    return false
+end
+
+local function godmodeLasers()
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if isInvisibleKill(obj) then
+            obj.CanCollide=false
+            obj.Touched:Connect(function() end)
+            obj:Destroy()
+        end
+    end
+    workspace.DescendantAdded:Connect(function(obj)
+        if isInvisibleKill(obj) then
+            obj.CanCollide=false
+            obj.Touched:Connect(function() end)
+            obj:Destroy()
+        end
+    end)
+end
+
+godmodeLasers()
+
+-- // Убираем за собой — строго по-мемному
+lp.AncestryChanged:Connect(function(_,p) if not p then scr:Destroy() end end)
+
+-- // Готово. Лети и кайфуй.
